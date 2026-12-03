@@ -135,3 +135,7 @@ npm test
 
 `node --test` over `tests/` and the shipped reviewer tests in `templates/scripts/`. No
 dependencies.
+
+## License
+
+[MIT](LICENSE)
