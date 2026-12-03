@@ -87,6 +87,7 @@ by rewriting the original.
 | [71](#entry-record-jepa-speech-trial-acceptance-for-feature-185) | 2026-11-24 | Record JEPA-Speech trial acceptance for feature #185 | product | Record the completed user acceptance and its exact revisions. Retain the compatible division importer as the prerequisite for B23 and verify that behaviour against the real C4 loader when it is available. |
 | [72](#entry-record-pinned-b23-acceptance-for-feature-185) | 2026-11-24 | Record pinned B23 acceptance for feature #185 | product | Accept both B23 runs at the importer delivered by division-ontology build PR #185. The owner reviewed and approved the synthetic and deployed comparisons in one session. |
 | [73](#entry-feat-semantic-index-token-efficiency-estimate-cap-log-show-and-usage-178) | 2026-11-24 | feat: semantic index token efficiency — estimate, cap, log, show and usage (#178) | product | Ship the build with the user phase completed locally in the same pull request, as lite mode prescribes. |
+| [74](#entry-chore-license-the-ontology-kit-under-mit) | 2026-12-03 | chore: license the ontology kit under MIT | product | License the kit under MIT, the same licence as Narrative and pencils-down, so the three tools that `/init-repo` installs together carry the same terms. The copyright line matches Narrative's. |
 
 ---
 
@@ -1757,5 +1758,27 @@ Ship the build with the user phase completed locally in the same pull request, a
 ## Consequences
 
 Adopters get `show`, `usage`, `--compact`, a documented 4000-token default cap and a counts-only local token log on upgrade; the shortened graph-first protocol reaches them through the existing install splice. Callers parsing default search output see only trailing additions. Two things remain open: deployed acceptance in a real upgraded adopter, and making the CRLF source test independent of the host's Git line-ending defaults, which belongs to the build.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+<a id="entry-chore-license-the-ontology-kit-under-mit"></a>
+
+## Entry 74 — 2026-12-03 — chore: license the ontology kit under MIT
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+The repository was public with no licence, so by default nobody else had permission to use, copy or modify it. It is linked from the Pencils Down launch article and the Pencils Down README, which both send readers here, and its sibling repositories, Narrative and pencils-down, are already MIT.
+
+## Decision
+
+License the kit under MIT, the same licence as Narrative and pencils-down, so the three tools that `/init-repo` installs together carry the same terms. The copyright line matches Narrative's.
+
+## Consequences
+
+Anyone may use, copy, modify and redistribute the kit, including commercially, provided the notice is kept. Contributions made before this change were all by the owner, so no other contributor's consent is needed. `package.json` stays `private`: the licence field records the terms without publishing to npm.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
