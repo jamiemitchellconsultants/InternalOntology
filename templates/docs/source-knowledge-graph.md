@@ -172,6 +172,16 @@ When a component's code is first added, assert `kit:contains` from the component
 
 To see what a behaviour touches, run `node scripts/query-source-graph.mjs behaviour <slug>#B<n>`. To see why code exists, run `node scripts/query-source-graph.mjs code <node>`; it also shows the links of the component that contains the node.
 
+## Write graph files from tooling
+
+Follow this section when a script or import tool, rather than a person or an agent, writes files under `{{GRAPH_ROOT}}`. Then follow the write, check and render order above.
+
+- Write each file with `formatGraphTurtle` from `scripts/source-graph-turtle.mjs`. It takes `{ namespace, blocks }`, where each block is `{ subject, type, pairs }` and each pair is `{ predicate, object, objectType }` with `objectType` `iri`, `string` or `integer`. The check requires exactly that output and reports any difference as `turtle-noncanonical`.
+- Add a `kit:GraphCoverage` with `kit:status kit:covered` whose `kit:pathSelector` matches the paths the evidence cites, and reference it from the manifest's `kit:coverage`. Otherwise the check reports `evidence-out-of-coverage`.
+- Add the same paths to the `sourceGraph.evidence` selectors of the role the evidence uses, for example `sourceGraph.evidence["selected-document"]` for `kit:role-selected-document`. The installed default for that role is `docs/**`, and a path outside the role's selectors fails with `evidence-role-mismatch`.
+- For each file that the coverage covers for the first time, add a `kit:GraphRefreshRecord` with its current blob ID from `git rev-parse :<path>`, and reference it from the manifest's `kit:refreshRecord`. `refreshIdFor(path)` from `scripts/source-graph-model.mjs` gives its IRI. A missing record fails with `refresh-missing`.
+- Fix `turtle-syntax` findings first. A syntax error drops its whole file, so the check also reports findings such as `graph-resource-count` and `root-not-excluded` that clear once the file parses.
+
 ## Recover a source snapshot
 
 The renderer is offline. After squash or rebase, a fresh checkout may lack the recorded source commit even though the Git host retains it. The workflow reads only the bounded, validated SHA from `node scripts/render-source-graph.mjs --print-source-rev --rev HEAD`, then fetches a missing commit from fixed remote `origin` before the real check. Metadata is data and cannot supply Git options, a remote or executable commands.
