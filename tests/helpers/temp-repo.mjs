@@ -22,9 +22,12 @@ export async function withTempRepo(body) {
     git("config", "user.name", "Ontology Kit Test");
     // Isolate from the host's global/system git config: downstream tests commit inside this
     // repo, and an inherited gpgsign, hooksPath, or commit.template would break or hang them.
+    // An inherited core.autocrlf rewrites CRLF on `git add`, so a test's committed bytes
+    // would no longer be the bytes it wrote.
     git("config", "commit.gpgsign", "false");
     git("config", "core.hooksPath", join(dir, ".git-hooks-disabled"));
     git("config", "commit.template", "");
+    git("config", "core.autocrlf", "false");
     await body({ dir, write, git });
   } finally {
     rmSync(dir, { recursive: true, force: true });

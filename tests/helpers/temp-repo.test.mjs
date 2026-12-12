@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { withTempRepo } from "./temp-repo.mjs";
 
@@ -29,4 +31,24 @@ test("withTempRepo removes the directory and rethrows when the callback throws",
     "expected the callback's rejection to propagate",
   );
   assert.equal(existsSync(seen), false, "expected the temp repository to be removed even on failure");
+});
+
+test("withTempRepo commits the bytes a test wrote, whatever the host's core.autocrlf", async () => {
+  const configDir = mkdtempSync(join(tmpdir(), "ontology-kit-gitconfig-"));
+  const globalConfig = join(configDir, "gitconfig");
+  writeFileSync(globalConfig, "[core]\n\tautocrlf = input\n");
+  const previous = process.env.GIT_CONFIG_GLOBAL;
+  process.env.GIT_CONFIG_GLOBAL = globalConfig;
+  try {
+    await withTempRepo(async (repo) => {
+      repo.write("crlf.txt", "one\r\ntwo\r\n");
+      repo.git("add", "crlf.txt");
+      repo.git("commit", "-qm", "crlf fixture");
+      assert.equal(repo.git("show", "HEAD:crlf.txt"), "one\r\ntwo\r\n");
+    });
+  } finally {
+    if (previous === undefined) delete process.env.GIT_CONFIG_GLOBAL;
+    else process.env.GIT_CONFIG_GLOBAL = previous;
+    rmSync(configDir, { recursive: true, force: true });
+  }
 });
