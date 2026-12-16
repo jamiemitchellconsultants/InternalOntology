@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - name: Test deterministic ontology-review preparation
         run: node --test scripts/review-ontology-drift.test.mjs
 
@@ -99,7 +99,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.changed.outputs.has_files == 'true'
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Require the endpoint configuration
         if: steps.changed.outputs.has_files == 'true'
