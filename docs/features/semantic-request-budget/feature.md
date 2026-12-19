@@ -352,3 +352,23 @@ cases (B14) are in the shipped `semantic-review-model`, `semantic-review-worker`
 | Local build | Scripted walkthroughs | pending, not yet followed by a person | - | - |
 | Deployed | Everything | not run: no consumer has the semantic reviewer enabled. It needs a consumer reinstall with `--with-semantic-review`, `semanticReview` enabled in its `ontology.config.json`, the `ontology-semantic-review` environment secret, and a pull request that changes Markdown. No live call was made. | - | - |
 | Not verified live | - | the 200,000-character default and the 300,000 ms timeout for semantic prompts; the real GitHub client end to end; the too-large and junk-setting records as GitHub displays them; the person-run walkthroughs, which the user has not approved | - | - |
+
+#### Acceptance follow-up · 19 December 2026
+
+Codex ran the follow-up on Node 24. The local Mac Docker run used Node 24.22.3 and passed all 12 installed-reviewer acceptance tests and all 77 tests in the four shipped reviewer files run individually. At base commit `d15db47`, the full suite passed 970 tests with zero failures and one unrelated skip for the optional division snapshot. The MCP-server Docker run used Node 24.24.0 and passed all 12 acceptance tests with the model and GitHub stand-ins. From that container, the shared Keycloak realm returned HTTP 200 and the issuer matched the configured realm. The unauthenticated gateway probe returned HTTP 401.
+
+| Behaviours | Local walkthrough automation and executable results |
+| --- | --- |
+| B1, B2, B15 | A roughly 60 KB ontology was reviewed by the installed reviewer at the default budget. The capacity boundary left one-character chunks just above the floor and returned too-large at the floor. |
+| B3, B4, B5, B6, B12 | The budget and timeout overrides reached the model client. Unset and blank settings fell back to the defaults. An invalid setting published the error and failed the worker, a disabled review remained disabled, and a hung request was aborted at the configured timeout. The workflow mapped the variables and used environment secrets. |
+| B7, B8, B9, B10 | Zero requests were made when the ontology could not fit. The worker published a non-blocking too-large result. A persistent HTTP 413 produced the same outcome, and a one-off HTTP 413 split and retried the request. |
+| B11 | The worker blocked on a finding and retained the unavailable outcome for a timeout. The shipped ledger and worker tests covered reruns and dismissals. |
+| B13, B14, B16, B17 | The installed docs and workflow were checked for defaults, timeout caveat, and the shared settings. The four shipped test files passed individually. Installed reviewer scripts matched the templates byte for byte. |
+
+| Environment | Behaviours | Result |
+| --- | --- | --- |
+| JEPA-Speech, GitHub Actions on Node 24.24.0 with shared Keycloak | B1, B15 | **Miss.** The [default-budget draft pull request](https://github.com/jamiemitchellconsultants/JEPA-Speech/pull/228) supplied one eligible Markdown file. The [initial review](https://github.com/jamiemitchellconsultants/JEPA-Speech/pull/228#issuecomment-7867547543) and the [retry](https://github.com/jamiemitchellconsultants/JEPA-Speech/pull/228#issuecomment-7867568774) both recorded a model HTTP 502. The published status allowed merge, and the review record showed zero files reviewed. |
+| Private synthetic consumer, GitHub Actions | B7, B8, B15 | **Pass.** With a budget of 1 character and a projection of 2,461 characters, the [workflow succeeded](https://github.com/jamiemitchellconsultants/ontology-111-budget-acceptance/actions/runs/50491203401). The commit status and the [GitHub pull request record](https://github.com/jamiemitchellconsultants/ontology-111-budget-acceptance/pull/1#issuecomment-7867588185) both named `ONTOLOGY_MAX_REQUEST_CHARS` and explained that the too-large result permits merge. The fixture used an unreachable model endpoint. |
+| Private synthetic consumer, GitHub Actions | B5 | **Pass.** With `ONTOLOGY_MAX_REQUEST_CHARS=abc`, the [review job failed as expected](https://github.com/jamiemitchellconsultants/ontology-111-budget-acceptance/actions/runs/50491456574). The semantic commit status remained non-blocking. The [GitHub pull request record](https://github.com/jamiemitchellconsultants/ontology-111-budget-acceptance/pull/2#issuecomment-7867626709) named the variable and `abc` and showed zero files reviewed. |
+
+The automated walkthroughs cover the expected responses above. Maintainer sign-off on the walkthroughs and executable tests remains pending. The deployed default-budget walkthrough needs a successful model review before the acceptance checklist can be completed.
