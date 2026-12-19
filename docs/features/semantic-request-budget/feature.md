@@ -1,3 +1,8 @@
+---
+feature: 111
+slug: semantic-request-budget
+---
+
 # Configurable semantic reviewer request budget
 
 ## Product owner: vision
@@ -370,5 +375,9 @@ Codex ran the follow-up on Node 24. The local Mac Docker run used Node 24.22.3 a
 | JEPA-Speech, GitHub Actions on Node 24.24.0 with shared Keycloak | B1, B15 | **Miss.** The [default-budget draft pull request](https://github.com/jamiemitchellconsultants/JEPA-Speech/pull/228) supplied one eligible Markdown file. The [initial review](https://github.com/jamiemitchellconsultants/JEPA-Speech/pull/228#issuecomment-7867547543) and the [retry](https://github.com/jamiemitchellconsultants/JEPA-Speech/pull/228#issuecomment-7867568774) both recorded a model HTTP 502. The published status allowed merge, and the review record showed zero files reviewed. |
 | Private synthetic consumer, GitHub Actions | B7, B8, B15 | **Pass.** With a budget of 1 character and a projection of 2,461 characters, the [workflow succeeded](https://github.com/jamiemitchellconsultants/ontology-111-budget-acceptance/actions/runs/50491203401). The commit status and the [GitHub pull request record](https://github.com/jamiemitchellconsultants/ontology-111-budget-acceptance/pull/1#issuecomment-7867588185) both named `ONTOLOGY_MAX_REQUEST_CHARS` and explained that the too-large result permits merge. The fixture used an unreachable model endpoint. |
 | Private synthetic consumer, GitHub Actions | B5 | **Pass.** With `ONTOLOGY_MAX_REQUEST_CHARS=abc`, the [review job failed as expected](https://github.com/jamiemitchellconsultants/ontology-111-budget-acceptance/actions/runs/50491456574). The semantic commit status remained non-blocking. The [GitHub pull request record](https://github.com/jamiemitchellconsultants/ontology-111-budget-acceptance/pull/2#issuecomment-7867626709) named the variable and `abc` and showed zero files reviewed. |
+| JEPA-Speech, GitHub Actions on Node 24.24.0 with shared Keycloak | Gateway recovery smoke test | **Pass.** After the host resumed, the [rerun](https://github.com/jamiemitchellconsultants/JEPA-Speech/actions/runs/50492302030) reviewed the single eligible file using the default budget. The [review record](https://github.com/jamiemitchellconsultants/JEPA-Speech/pull/228#issuecomment-7867776981) reported a 3,162-character matched projection. |
+| JEPA-Speech, GitHub Actions on Node 24.24.0 with shared Keycloak | B1, B15 | **Pass.** The [large-projection run](https://github.com/jamiemitchellconsultants/JEPA-Speech/actions/runs/50492637401) reviewed the single eligible file at the default budget with no active findings. The [published review](https://github.com/jamiemitchellconsultants/JEPA-Speech/pull/228#issuecomment-7867828384) recorded 60,961 projection characters and full rows for all 180 entries. The projection alone exceeded the previous 24,000-character total request limit. |
 
-The automated walkthroughs cover the expected responses above. Maintainer sign-off on the walkthroughs and executable tests remains pending. The deployed default-budget walkthrough needs a successful model review before the acceptance checklist can be completed.
+The automated walkthroughs cover the expected responses above. Maintainer sign-off on the walkthroughs and executable tests and approval of the acceptance record remain pending.
+
+The reverse proxy logged connection timeouts dialing LiteLLM during both HTTP 502s. Windows recorded that the LiteLLM host entered sleep on 5 December 2026 at 21:30 UTC after a sleep request from `rundll32.exe` and resumed on 19 December 2026 at 13:18 UTC. Its power plan had the idle sleep timeout disabled. After the host resumed, its existing LiteLLM container returned HTTP 200 at the origin liveness endpoint, including from the reverse proxy container.
